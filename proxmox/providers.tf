@@ -8,7 +8,6 @@ terraform {
 
 provider "proxmox" {
   endpoint = var.proxmox_endpoint
-  username = var.username
-  password = var.password
+  api_token = var.api_token
   insecure = true
 }
