@@ -1,0 +1,16 @@
+http:
+  routers:
+    proxmox:
+      rule: "Host(`pve.steamland.dev`)"
+      service: proxmox
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: "steamland.dev"
+            sans: ["*.steamland.dev"]
+
+  services:
+    proxmox:
+      loadBalancer:
+        servers:
+          - url: "https://172.24.40.254:8006"
