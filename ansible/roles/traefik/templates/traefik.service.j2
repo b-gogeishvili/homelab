@@ -13,7 +13,7 @@ Environment="CF_DNS_API_TOKEN={{ traefik_cloudflare_dns_api_token }}"
 
 # configure service behavior
 Type=notify
-ExecStart=/usr/bin/traefik --configFile=/etc/traefik/traefik.toml
+ExecStart=/usr/local/bin/traefik --configFile=/etc/traefik/traefik.toml
 Restart=always
 WatchdogSec=1s
 
@@ -23,7 +23,7 @@ AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 
 # allow writing of acme.json
-ReadWritePaths=/etc/traefik/acme.json
+ReadWritePaths=/etc/traefik/acme
 
 [Install]
 WantedBy=multi-user.target

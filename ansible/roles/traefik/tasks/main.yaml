@@ -10,11 +10,13 @@
     path: "{{ item.path }}"
     state: directory
     owner: "{{ item.owner }}"
-    group: "{{ item.owner }}"
-    mode: "0750"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
   loop:
-    - { path: /etc/traefik, owner: root }
-    - { path: /etc/traefik/acme, owner: traefik }
+    - { path: /etc/traefik, owner: root, group: traefik, mode: "0750" }
+    - { path: /etc/traefik/acme, owner: traefik, group: traefik, mode: "0700" }
+    - { path: /opt/traefik, owner: root, group: root, mode: "0755" }
+    - { path: "/opt/traefik/{{ traefik_version }}", owner: root, group: root, mode: "0755" }
 
 - name: Download and unpack Traefik {{ traefik_version }}
   ansible.builtin.unarchive:
