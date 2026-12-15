@@ -32,9 +32,9 @@ resource "proxmox_virtual_environment_vm" "k8s" {
   }
 
   disk {
-    import_from  = proxmox_download_file.latest_debian_13_qcow2_img.id
-    interface    = "scsi0"
-    size         = 32
+    import_from = proxmox_download_file.latest_debian_13_qcow2_img.id
+    interface   = "scsi0"
+    size        = 32
   }
 
   initialization {
@@ -64,6 +64,6 @@ resource "proxmox_download_file" "latest_debian_13_qcow2_img" {
   content_type = "import"
   datastore_id = "local"
   node_name    = var.node_name
-  url = "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2"
-  file_name = "debian-13-cloudimg-amd64.qcow2"
+  url          = "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2"
+  file_name    = "debian-13-cloudimg-amd64.qcow2"
 }

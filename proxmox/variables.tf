@@ -3,12 +3,12 @@ variable "proxmox_endpoint" {
 }
 
 variable "api_token" {
-  type = string
+  type      = string
   sensitive = true
   ephemeral = true
 }
 
 variable "node_name" {
-  type = string
+  type    = string
   default = "proxmox"
 }
