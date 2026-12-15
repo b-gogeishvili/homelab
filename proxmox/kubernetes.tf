@@ -1,10 +1,20 @@
-resource "proxmox_virtual_environment_vm" "k8s-master-01" {
-  name        = "k8s-master-01"
-  description = "Master Node"
-  tags        = ["k8s", "debian-13", "terraform"]
+locals {
+  k8s_nodes = {
+    "k8s-master-01" = { vm_id = 200, ip = "172.24.40.10", cores = 2, memory = 4096, role = "master" }
+    "k8s-worker-01" = { vm_id = 210, ip = "172.24.40.21", cores = 2, memory = 2048, role = "worker" }
+    "k8s-worker-02" = { vm_id = 211, ip = "172.24.40.22", cores = 2, memory = 2048, role = "worker" }
+  }
+}
+
+resource "proxmox_virtual_environment_vm" "k8s" {
+  for_each = local.k8s_nodes
+
+  name        = each.key
+  description = "Kubernetes ${each.value.role} node"
+  tags        = ["k8s", each.value.role, "debian-13", "terraform"]
 
   node_name = var.node_name
-  vm_id     = 200
+  vm_id     = each.value.vm_id
   on_boot   = true
 
   agent {
@@ -14,22 +24,27 @@ resource "proxmox_virtual_environment_vm" "k8s-master-01" {
   stop_on_destroy = true
 
   cpu {
-    cores = 2
+    cores = each.value.cores
   }
 
   memory {
-    dedicated = 2048
+    dedicated = each.value.memory
   }
 
   disk {
     import_from  = proxmox_download_file.latest_debian_13_qcow2_img.id
     interface    = "scsi0"
+    size         = 32
   }
 
   initialization {
+    dns {
+      servers = ["172.24.40.2"]
+    }
+
     ip_config {
       ipv4 {
-        address = "172.24.40.10/24"
+        address = "${each.value.ip}/24"
         gateway = "172.24.40.1"
       }
     }
