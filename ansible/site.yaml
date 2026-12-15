@@ -1,0 +1,10 @@
+---
+# - name: Configure Pi-hole
+#   hosts: pi-hole
+#   roles:
+#     - pihole
+
+- name: Configure Traefik
+  hosts: traefik
+  roles:
+    - traefik

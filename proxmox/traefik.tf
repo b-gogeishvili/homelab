@@ -63,4 +63,5 @@ resource "proxmox_download_file" "debian_13_lxc_template" {
   node_name    = var.node_name
   url          = "http://download.proxmox.com/images/system/${var.lxc_template}"
   file_name    = var.lxc_template
+  overwrite    = false
 }

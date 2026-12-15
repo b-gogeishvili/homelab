@@ -1,0 +1,8 @@
+proxmox:
+  children:
+    containers:
+      hosts:
+        pi-hole:
+          ansible_host: 172.24.40.2  
+        traefik:
+          ansible_host: 172.24.40.3
