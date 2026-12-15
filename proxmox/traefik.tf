@@ -3,7 +3,7 @@ resource "proxmox_virtual_environment_container" "traefik-lxc" {
   tags        = ["lxc", "traefik", "debian-13", "terraform"]
 
   node_name     = var.node_name
-  vm_id         = each.value.vm_id
+  vm_id         = 103
   unprivileged  = true
   start_on_boot = true
   started       = true
