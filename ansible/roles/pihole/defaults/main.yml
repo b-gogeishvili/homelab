@@ -1,0 +1,13 @@
+pihole_upstreams:
+  - 1.1.1.1
+  - 1.0.0.1
+
+# Local DNS records: the Traefik-routed hostnames resolve to Traefik itself
+pihole_local_dns_records:
+  - { ip: 172.24.40.3, host: pihole.steamland.dev }
+  - { ip: 172.24.40.3, host: pve.steamland.dev }
+  - { ip: 172.24.40.3, host: traefik.steamland.dev }
+
+# Pi-hole rewrites pihole.toml itself, so the template is only written on the
+# first install. Set to true (-e pihole_force_config=true) to push it again.
+pihole_force_config: false

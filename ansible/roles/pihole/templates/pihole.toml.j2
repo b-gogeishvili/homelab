@@ -1,0 +1,16 @@
+# Managed by Ansible (seed only; see pihole_force_config).
+# Replace with your saved pihole.toml, without the webserver.api.pwhash line.
+# Keys not set here get Pi-hole's defaults.
+
+[dns]
+  upstreams = [{% for u in pihole_upstreams %}"{{ u }}"{{ ", " if not loop.last }}{% endfor %}]
+
+  # The VLANs are routed to Pi-hole, so the default "LOCAL" (one hop) would
+  # refuse their queries. The router firewall keeps it off the WAN.
+  listeningMode = "ALL"
+
+  hosts = [
+{% for r in pihole_local_dns_records %}
+    "{{ r.ip }} {{ r.host }}"{{ "," if not loop.last }}
+{% endfor %}
+  ]

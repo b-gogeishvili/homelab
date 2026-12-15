@@ -1,0 +1,43 @@
+- name: Install installer dependencies
+  ansible.builtin.apt:
+    name: [curl, ca-certificates]
+    update_cache: true
+
+- name: Create /etc/pihole
+  ansible.builtin.file:
+    path: /etc/pihole
+    state: directory
+    mode: "0755"
+
+# The unattended installer reads its settings from this file
+- name: Seed pihole.toml
+  ansible.builtin.template:
+    src: pihole.toml.j2
+    dest: /etc/pihole/pihole.toml
+    mode: "0644"
+    force: "{{ pihole_force_config | bool }}"
+  notify: Restart pihole-FTL
+
+- name: Download Pi-hole installer
+  ansible.builtin.get_url:
+    url: https://install.pi-hole.net
+    dest: /root/pihole-install.sh
+    mode: "0700"
+
+- name: Install Pi-hole
+  ansible.builtin.command:
+    cmd: bash /root/pihole-install.sh --unattended
+    creates: /usr/local/bin/pihole
+  register: pihole_install
+
+- name: Set admin password
+  ansible.builtin.command:
+    argv: [pihole, setpassword, "{{ pihole_admin_password }}"]
+  when: pihole_install is changed
+  no_log: true
+
+- name: Enable and start pihole-FTL
+  ansible.builtin.systemd_service:
+    name: pihole-FTL
+    enabled: true
+    state: started
