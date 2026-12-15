@@ -1,4 +1,4 @@
-resource "proxmox_virtual_environment_container" "traefik-lxc" {
+resource "proxmox_virtual_environment_container" "traefik" {
   description = "Traefik - Reverse Proxy"
   tags        = ["lxc", "traefik", "debian-13", "terraform"]
 
