@@ -66,4 +66,5 @@ resource "proxmox_download_file" "latest_debian_13_qcow2_img" {
   node_name    = var.node_name
   url          = var.debian_cloud_image
   file_name    = "debian-13-cloudimg-amd64.qcow2"
+  overwrite    = false
 }
