@@ -1,8 +1,8 @@
 locals {
   k8s_nodes = {
-    "k8s-master-01" = { vm_id = 200, ip = "172.24.40.10", cores = 2, memory = 4096, role = "master" }
-    "k8s-worker-01" = { vm_id = 210, ip = "172.24.40.21", cores = 2, memory = 2048, role = "worker" }
-    "k8s-worker-02" = { vm_id = 211, ip = "172.24.40.22", cores = 2, memory = 2048, role = "worker" }
+    "k8s-master-01" = { vm_id = 210, ip = "172.24.40.10", cores = 2, memory = 4096, role = "master" }
+    "k8s-worker-01" = { vm_id = 221, ip = "172.24.40.21", cores = 2, memory = 2048, role = "worker" }
+    "k8s-worker-02" = { vm_id = 212, ip = "172.24.40.22", cores = 2, memory = 2048, role = "worker" }
   }
 }
 
@@ -64,6 +64,6 @@ resource "proxmox_download_file" "latest_debian_13_qcow2_img" {
   content_type = "import"
   datastore_id = "local"
   node_name    = var.node_name
-  url          = "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2"
+  url          = var.debian_cloud_image
   file_name    = "debian-13-cloudimg-amd64.qcow2"
 }
