@@ -1,0 +1,57 @@
+- name: Create Traefik system user
+  ansible.builtin.user:
+    name: traefik
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
+- name: Create Traefik directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.owner }}"
+    mode: "0750"
+  loop:
+    - { path: /etc/traefik, owner: root }
+    - { path: /etc/traefik/acme, owner: traefik }
+
+- name: Download and unpack Traefik {{ traefik_version }}
+  ansible.builtin.unarchive:
+    src: "https://github.com/traefik/traefik/releases/download/v{{ traefik_version }}/traefik_v{{ traefik_version }}_{{ arch_full }}.tar.gz"
+    dest: "/opt/traefik/{{ traefik_version }}"
+    remote_src: true
+    include: [traefik]
+    creates: "/opt/traefik/{{ traefik_version }}/traefik"
+
+- name: Point /usr/local/bin/traefik at the pinned version
+  ansible.builtin.file:
+    src: "/opt/traefik/{{ traefik_version }}/traefik"
+    dest: /usr/local/bin/traefik
+    state: link
+  notify: Restart Traefik
+
+- name: Copy static configuration
+  ansible.builtin.copy:
+    src: traefik.yml
+    dest: /etc/traefik/traefik.yml
+  notify: Restart Traefik
+
+- name: Copy dynamic configuration
+  ansible.builtin.copy:
+    src: dynamic/
+    dest: /etc/traefik/dynamic/
+
+- name: Install systemd unit
+  ansible.builtin.template:
+    src: traefik.service.j2
+    dest: /etc/systemd/system/traefik.service
+  notify: Restart Traefik
+
+- name: Enable and start Traefik
+  ansible.builtin.systemd_service:
+    name: traefik
+    enabled: true
+    state: started
+    daemon_reload: true
+
