@@ -20,7 +20,7 @@ add address=172.24.50.0/24 dns-server=172.24.40.2,1.1.1.1 gateway=172.24.50.1
 /ip pool
 add name=lan-pool ranges=10.8.8.30-10.8.8.62
 add name=personal-pool ranges=172.24.30.128-172.24.30.254
-add name=homelab-pool ranges=172.24.40.192-172.24.40.254
+add name=homelab-pool ranges=172.24.40.192-172.24.40.253
 add name=wi-fi-pool ranges=172.24.50.16-172.24.50.254
 /ip ssh
 set host-key-type=rsa known-hosts-validation=no strong-crypto=yes

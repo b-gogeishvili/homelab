@@ -53,11 +53,14 @@ flowchart TD
 |----------|--------------|------|-------------------|----------------|-----------------------------------|--------------------------|
 | LAN      | `bridge`     | —    | `10.8.8.0/26`     | `10.8.8.1`     | `10.8.8.30` – `10.8.8.62`         | `10.8.8.1`, `1.1.1.1`    |
 | Personal | `personal`   | 30   | `172.24.30.0/24`  | `172.24.30.1`  | `172.24.30.128` – `172.24.30.254` | `172.24.40.2`, `1.1.1.1` |
-| Homelab  | `homelab`    | 40   | `172.24.40.0/24`  | `172.24.40.1`  | `172.24.40.192` – `172.24.40.254` | `172.24.40.2`, `1.1.1.1` |
+| Homelab  | `homelab`    | 40   | `172.24.40.0/24`  | `172.24.40.1`  | `172.24.40.192` – `172.24.40.253` | `172.24.40.2`, `1.1.1.1` |
 | Wi-Fi    | `wi-fi`      | 50   | `172.24.50.0/24`  | `172.24.50.1`  | `172.24.50.16` – `172.24.50.254`  | `172.24.40.2`, `1.1.1.1` |
 | VPN      | `wg-homelab` | —    | `192.168.99.0/24` | `192.168.99.1` | — (static per peer)               | —                        |
 
-Addresses outside the DHCP pools are kept for static assignments. The VLANs
+Addresses outside the DHCP pools are kept for static assignments. In Homelab
+these include Pi-hole (`172.24.40.2`), the Kubernetes nodes (`172.24.40.10` and
+up) and the Proxmox host (`172.24.40.254`), which sits just past the end of the
+pool. The VLANs
 use `172.24.40.2`, a host in the Homelab network, as their primary DNS server.
 Cloudflare DNS (`1.1.1.1`) is the fallback.
 
