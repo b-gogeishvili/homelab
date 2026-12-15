@@ -1,0 +1,16 @@
+http:
+  routers:
+    pihole:
+      rule: "Host(`pihole.steamland.dev`)"
+      service: pihole
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: "steamland.dev"
+            sans: ["*.steamland.dev"]
+
+  services:
+    pihole:
+      loadBalancer:
+        servers:
+          - url: "http://172.24.40.2:80"
