@@ -1,8 +1,8 @@
 locals {
   k8s_nodes = {
-    "k8s-master-01" = { vm_id = 210, ip = "172.24.40.10", cores = 2, memory = 4096, role = "master" }
-    "k8s-worker-01" = { vm_id = 221, ip = "172.24.40.21", cores = 2, memory = 2048, role = "worker" }
-    "k8s-worker-02" = { vm_id = 212, ip = "172.24.40.22", cores = 2, memory = 2048, role = "worker" }
+    "k8s-master-01" = { vm_id = 281, ip = "172.24.40.81", cores = 2, memory = 4096, role = "master" }
+    "k8s-worker-01" = { vm_id = 285, ip = "172.24.40.85", cores = 2, memory = 2048, role = "worker" }
+    "k8s-worker-02" = { vm_id = 286, ip = "172.24.40.86", cores = 2, memory = 2048, role = "worker" }
   }
 }
 
@@ -25,6 +25,7 @@ resource "proxmox_virtual_environment_vm" "k8s" {
 
   cpu {
     cores = each.value.cores
+    type    = "host"
   }
 
   memory {
