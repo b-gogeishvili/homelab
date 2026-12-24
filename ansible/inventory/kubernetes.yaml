@@ -3,8 +3,8 @@ proxmox:
     kubernetes:
       hosts:
         master:
-          ansible_host: 172.24.40.10
+          ansible_host: 172.24.40.81
         worker-01:
-          ansible_host: 172.24.40.21
+          ansible_host: 172.24.40.85
         worker-02:
-          ansible_host: 172.24.40.22
+          ansible_host: 172.24.40.86
