@@ -54,5 +54,5 @@ See [`network/README.md`](./network/README.md) for more information about the ne
 
 - Add the Pi-hole container to OpenTofu and enable its Ansible role.
 - Restrict the Proxmox web UI and SSH with the Proxmox firewall.
-- Add Authenic to the cluster.
+- Add IDP to the cluster.
 - Move the Kubernetes nodes from Debian to Talos Linux (far future).
