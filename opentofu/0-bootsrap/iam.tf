@@ -52,12 +52,12 @@ data "aws_iam_policy_document" "tofu_state_policy" {
 }
 
 resource "aws_iam_role" "tofu_state" {
-  name               = "lab-tofu-role-ec1"
+  name               = "lab-tofu-role"
   assume_role_policy = data.aws_iam_policy_document.tofu_trust_policy.json
 }
 
 resource "aws_iam_role_policy" "tofu_state" {
-  name   = "tofu-state"
+  name   = "lab-tofu-role-policy"
   role   = aws_iam_role.tofu_state.id
   policy = data.aws_iam_policy_document.tofu_state_policy.json
 }
