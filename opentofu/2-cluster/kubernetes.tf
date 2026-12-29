@@ -34,7 +34,7 @@ resource "proxmox_virtual_environment_vm" "k8s" {
 
   cpu {
     cores = each.value.cores
-    type    = "host"
+    type  = "host"
   }
 
   memory {

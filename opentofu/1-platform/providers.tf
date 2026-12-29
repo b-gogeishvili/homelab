@@ -11,3 +11,4 @@ provider "proxmox" {
   api_token = var.api_token
   insecure  = true
 }
+
