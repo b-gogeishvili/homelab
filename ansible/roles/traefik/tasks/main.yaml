@@ -36,13 +36,11 @@
   ansible.builtin.copy:
     src: traefik.yml
     dest: /etc/traefik/traefik.yml
-    mode: "0644"
   notify: Restart Traefik
 
 - name: Copy dynamic configuration
   ansible.builtin.copy:
     src: dynamic/
-    mode: "0644"
     dest: /etc/traefik/dynamic/
 
 - name: Install systemd unit
