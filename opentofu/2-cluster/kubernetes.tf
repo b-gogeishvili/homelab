@@ -6,6 +6,15 @@ locals {
   }
 }
 
+resource "proxmox_download_file" "latest_debian_13_qcow2_img" {
+  content_type = "import"
+  datastore_id = "local"
+  node_name    = var.node_name
+  url          = var.debian_cloud_image
+  file_name    = "debian-13-cloudimg-amd64.qcow2"
+  overwrite    = false
+}
+
 resource "proxmox_virtual_environment_vm" "k8s" {
   for_each = local.k8s_nodes
 
@@ -61,11 +70,3 @@ resource "proxmox_virtual_environment_vm" "k8s" {
   }
 }
 
-resource "proxmox_download_file" "latest_debian_13_qcow2_img" {
-  content_type = "import"
-  datastore_id = "local"
-  node_name    = var.node_name
-  url          = var.debian_cloud_image
-  file_name    = "debian-13-cloudimg-amd64.qcow2"
-  overwrite    = false
-}

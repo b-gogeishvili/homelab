@@ -1,3 +1,12 @@
+resource "proxmox_download_file" "debian_13_lxc_template" {
+  content_type = "vztmpl"
+  datastore_id = "local"
+  node_name    = var.node_name
+  url          = "http://download.proxmox.com/images/system/${var.lxc_template}"
+  file_name    = var.lxc_template
+  overwrite    = false
+}
+
 resource "proxmox_virtual_environment_container" "traefik" {
   description = "Traefik - Reverse Proxy"
   tags        = ["lxc", "traefik", "debian-13", "terraform"]
@@ -57,11 +66,3 @@ resource "proxmox_virtual_environment_container" "traefik" {
   }
 }
 
-resource "proxmox_download_file" "debian_13_lxc_template" {
-  content_type = "vztmpl"
-  datastore_id = "local"
-  node_name    = var.node_name
-  url          = "http://download.proxmox.com/images/system/${var.lxc_template}"
-  file_name    = var.lxc_template
-  overwrite    = false
-}
