@@ -1,29 +1,44 @@
 # Network
 
 A MikroTik router running RouterOS 7.25 handles routing for the home network. The full
-configuration export is in [config.rsc](./config.rsc). This document
-explains what that configuration does.
+configuration export is in [config.rsc](./config.rsc).
 
 ## Topology
 
 ```mermaid
-flowchart TD
-    ISP[ISP / Magti] -->|ether4| WANBR
-    VPNC[Remote VPN clients] -.->|WireGuard over WAN| WG
+flowchart LR
+    ISP[ISP] -->|ether4| WANBR
+    VPNC[Remote VPN access] -.->|WireGuard over WAN| WG
 
     subgraph Router[MikroTik router]
-        WANBR[wan-bridge<br/>DHCP client, IGMP snooping v3]
-        LANBR[bridge<br/>VLAN filtering]
-        WG[wg-homelab<br/>WireGuard]
+        WANBR["<b>wan-bridge</b><br/>DHCP client, IGMP snooping v3"]
+        LANBR["<b>bridge</b><br/>VLAN filtering"]
+        WG["<b>wg-homelab</b><br/>WireGuard"]
     end
 
     WANBR -->|ether3| IPTV[IPTV box]
-    LANBR -->|ether1 trunk<br/>untagged LAN + VLAN 30/40/50| SW[Homelab switch]
-    LANBR -->|ether2 access<br/>VLAN 30 untagged| PC[Personal device]
+    LANBR -->|"ether1 trunk<br/>untagged LAN + VLAN 30/40/50"| SW[Homelab switch]
+    LANBR -->|"ether2 access<br/>VLAN 30 untagged"| PC[Personal device]
 
     SW -->|VLAN 30| PERSONAL[Personal]
     SW -->|VLAN 40| HOMELAB[Homelab]
     SW -->|VLAN 50| AP[Wi-Fi access point]
+
+    classDef quiet fill:transparent,stroke:#8b949e,stroke-width:1px
+    classDef wan fill:#fff7ed,stroke:#ea580c,stroke-width:3px,color:#7c2d12
+    classDef lan fill:#eff6ff,stroke:#2563eb,stroke-width:3px,color:#1e3a8a
+    classDef vpn fill:#f0fdf4,stroke:#16a34a,stroke-width:3px,color:#14532d
+
+    class ISP,VPNC,IPTV,SW,PC,PERSONAL,HOMELAB,AP quiet
+    class WANBR wan
+    class LANBR lan
+    class WG vpn
+
+    style Router fill:transparent,stroke:#8b949e,stroke-dasharray:5 5
+
+    linkStyle 0,2 stroke:#ea580c,stroke-width:2px
+    linkStyle 1 stroke:#16a34a,stroke-width:2px
+    linkStyle 3,4,5,6,7 stroke:#2563eb,stroke-width:2px
 ```
 
 ## Physical ports
@@ -44,8 +59,7 @@ flowchart TD
 - **`wan-bridge`**: Bridges the ISP port (`ether4`) with the IPTV box
   (`ether3`), so the set-top box talks to the ISP directly. IGMP snooping
   (v3) is on for multicast IPTV. The router gets its public address
-  from a DHCP client on this bridge (comment `Magti`). It belongs to the `WAN`
-  interface list.
+  from a DHCP client on this bridge. It belongs to the `WAN` interface list.
 
 ## Networks
 
@@ -57,36 +71,14 @@ flowchart TD
 | Wi-Fi    | `wi-fi`      | 50   | `172.24.50.0/24`  | `172.24.50.1`  | `172.24.50.16` – `172.24.50.254`  | `172.24.40.2`, `1.1.1.1` |
 | VPN      | `wg-homelab` | —    | `192.168.99.0/24` | `192.168.99.1` | — (static per peer)               | —                        |
 
-Addresses outside the DHCP pools are kept for static assignments. In Homelab
-these include Pi-hole (`172.24.40.2`), the Kubernetes nodes (`172.24.40.10` and
-up) and the Proxmox host (`172.24.40.254`), which sits just past the end of the
-pool. The VLANs
-use `172.24.40.2`, a host in the Homelab network, as their primary DNS server.
-Cloudflare DNS (`1.1.1.1`) is the fallback.
-
-### Bridge VLAN table
-
-| VLAN | Tagged           | Untagged |
-|------|------------------|----------|
-| 30   | `ether1`, bridge | `ether2` |
-| 40   | `ether1`, bridge | —        |
-| 50   | `ether1`, bridge | —        |
 
 ## WireGuard VPN
 
-The `wg-homelab` interface (MTU 1420) gives remote devices access to the home
+The `wg-homelab` interface gives remote devices access to the home
 network. The router holds `192.168.99.1/24` on it, and the input firewall accepts
 the WireGuard UDP port from the `WAN` list. DDNS through MikroTik IP Cloud is
-on, so clients can reach the router by its `*.sn.mynetname.net` name when the
+on, so clients can reach the router by its domain name when the
 public address changes.
-
-| Peer            | Address           | Device             |
-|-----------------|-------------------|--------------------|
-| `zenbook-linux` | `192.168.99.2/32` | Zenbook (Linux)    |
-| `zenbook-win`   | `192.168.99.3/32` | Zenbook (Windows)  |
-| `macbook`       | `192.168.99.4/32` | MacBook            |
-
-The listen port and peer public keys are masked in the export.
 
 ## Firewall
 
@@ -105,7 +97,6 @@ The router evaluates these rules in order:
    (TCP/UDP 53).
 7. Drop any other traffic from Homelab to the router (`IN-BLOCK-LAB`).
 8. Drop everything else that arrives from the `WAN` list.
-
 Any traffic that no rule matches, such as traffic from LAN, Personal or VPN
 clients, is accepted.
 
@@ -134,10 +125,6 @@ Drops between networks are logged with a `FWD-<FROM>-TO-<TO>` prefix, except
 the Homelab → VPN and Wi-Fi → VPN rules. The `invalid` and WAN drops on the
 input chain, and the `invalid` drop on the forward chain, are not logged.
 
-### NAT
-
-Outbound traffic that leaves through the `WAN` list is masqueraded.
-
 ## Router services and hardening
 
 | Service       | State    | Details                                                                  |
@@ -155,29 +142,9 @@ The service allow-lists include Wi-Fi, but the input firewall drops all
 Wi-Fi traffic to the router except DHCP and DNS. In practice, you can only
 manage the router from LAN, Personal or the WireGuard VPN.
 
-User `bgogeishvili` has an `ssh-ed25519` public key (`zen`) for key-based SSH login.
-
 Other restrictions:
 
 - Neighbor discovery runs only on the `LAN` interface list.
 - MAC server and MAC Winbox are limited to the `LAN` interface list.
 - IPv6 is disabled.
 
-## System
-
-- Time zone: `Asia/Tbilisi`.
-- The NTP client is on and syncs from `time.cloudflare.com`.
-- DDNS through IP Cloud is on.
-
-## Applying the configuration
-
-Upload [config.rsc](./config.rsc) to the router and import it:
-
-```routeros
-/import file-name=config.rsc
-```
-
-The export masks secrets and identifiers as `[MASKED]`. Before you import,
-replace them with real values: the `wan-bridge` admin MAC, the WireGuard listen
-port (in the interface and the `allow WAN wireguard` rule), the peer public keys,
-the SSH port, and the user's SSH key.
