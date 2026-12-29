@@ -5,43 +5,44 @@
     shell: /usr/sbin/nologin
     create_home: false
 
-- name: Create Traefik directories
+- name: Create Traefik config directory
   ansible.builtin.file:
-    path: "{{ item.path }}"
+    path: /etc/traefik
     state: directory
-    owner: "{{ item.owner }}"
-    group: "{{ item.group }}"
-    mode: "{{ item.mode }}"
-  loop:
-    - { path: /etc/traefik, owner: root, group: traefik, mode: "0750" }
-    - { path: /etc/traefik/acme, owner: traefik, group: traefik, mode: "0700" }
-    - { path: /opt/traefik, owner: root, group: root, mode: "0755" }
-    - { path: "/opt/traefik/{{ traefik_version }}", owner: root, group: root, mode: "0755" }
+    owner: root
+    group: traefik
+    mode: "0750"
 
-- name: Download and unpack Traefik {{ traefik_version }}
+- name: Check installed Traefik version
+  ansible.builtin.command: /usr/local/bin/traefik version
+  register: traefik_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install Traefik {{ traefik_version }}
   ansible.builtin.unarchive:
     src: "https://github.com/traefik/traefik/releases/download/v{{ traefik_version }}/traefik_v{{ traefik_version }}_{{ arch_full }}.tar.gz"
-    dest: "/opt/traefik/{{ traefik_version }}"
+    dest: /usr/local/bin
     remote_src: true
     include: [traefik]
-    creates: "/opt/traefik/{{ traefik_version }}/traefik"
-
-- name: Point /usr/local/bin/traefik at the pinned version
-  ansible.builtin.file:
-    src: "/opt/traefik/{{ traefik_version }}/traefik"
-    dest: /usr/local/bin/traefik
-    state: link
+    owner: root
+    group: root
+    mode: "0755"
+  when: traefik_version not in traefik_installed.stdout
   notify: Restart Traefik
 
 - name: Copy static configuration
   ansible.builtin.copy:
     src: traefik.yml
     dest: /etc/traefik/traefik.yml
+    mode: "0644"
   notify: Restart Traefik
 
 - name: Copy dynamic configuration
   ansible.builtin.copy:
     src: dynamic/
+    mode: "0644"
     dest: /etc/traefik/dynamic/
 
 - name: Install systemd unit
