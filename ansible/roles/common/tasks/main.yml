@@ -1,0 +1,8 @@
+- name: Install necessary packages
+  ansible.builtin.apt:
+    pkgs:
+      - curl
+      - vim
+      - ca-certificates
+    state: latest
+    update_cache: yes

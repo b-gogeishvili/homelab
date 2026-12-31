@@ -15,7 +15,7 @@ certificatesResolvers:
     acme:
       caServer: "https://acme-v02.api.letsencrypt.org/directory"
       email: admin@steamland.dev
-      storage: /var/lib/traefik/acme.json
+      storage: /etc/traefik/acme/acme.json
       dnsChallenge:
         provider: cloudflare
         resolvers:
@@ -26,3 +26,5 @@ serversTransport:
 
 api:
   dashboard: true
+
+ping: {}

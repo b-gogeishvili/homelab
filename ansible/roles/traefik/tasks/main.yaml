@@ -13,6 +13,14 @@
     group: traefik
     mode: "0750"
 
+- name: Create Traefik ACME directory
+  ansible.builtin.file:
+    path: /etc/traefik/acme
+    state: directory
+    owner: root
+    group: traefik
+    mode: "0750"
+
 - name: Check installed Traefik version
   ansible.builtin.command: /usr/local/bin/traefik version
   register: traefik_installed
@@ -55,4 +63,3 @@
     enabled: true
     state: started
     daemon_reload: true
-
