@@ -1,0 +1,3 @@
+# Install container runtime
+# Install kubeadm, kubelet, kubectl
+# Install cni
