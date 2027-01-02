@@ -1,3 +1,5 @@
+TODO: use dynamic hosts
+
 # Ansible
 
 Configures the software inside the VMs and containers that

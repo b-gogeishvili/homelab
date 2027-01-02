@@ -4,24 +4,49 @@
     state: directory
     mode: "0750"
 
+- name: Create /etc/dnscrypt-proxy
+  ansible.builtin.file:
+    path: /etc/dnscrypt-proxy
+    state: directory
+    mode: "0750"
+
 - name: Install Pi-hole
   ansible.builtin.command:
     cmd: curl -sSL https://install.pi-hole.net | bash
     creates: /usr/local/bin/pihole
   register: pihole_install
 
+- name: Install/update dnscrypt-proxy
+  ansible.builtin.apt:
+    pkg: dnscrypt-proxy
+    state: latest
+    update_cache: yes
+
 - name: Set admin password
   ansible.builtin.command:
-    argv: [pihole, setpassword, "{{ pihole_admin_password }}"]
+    argv:
+      - pihole
+      - setpassword
+      - "{{ pihole_admin_password }}"
   when: pihole_install is changed
   no_log: true
 
-- name: Install dnscrypt-proxy
-
 - name: Set upstream as dnscrypt
   ansible.builtin.command:
-    argv: [pihole-FTL, --config dns.upstreams, '["127.0.0.1#5053"]']
+    argv:
+      - pihole-FTL
+      - --config dns.upstreams
+      - '["127.0.0.1#5053"]'
   when: pihole_install is changed
+
+- name: Copy dnscrypt config
+  ansible.builtin.template: 
+    src: dnscrypt-proxy.toml.j2
+    dest: /etc/dnscrypt-proxy/dnscrypt-proxy.toml
+  notify: 
+    - Restart pihole-FTL
+    - Restart dnscrypt-proxy
+    - Restart dnscrypt-proxy socket
 
 - name: Enable and start pihole-FTL
   ansible.builtin.systemd_service:

@@ -1,6 +1,6 @@
 proxmox:
   children:
-    containers:
+    platform:
       hosts:
         pi-hole:
           ansible_host: 172.24.40.2  
