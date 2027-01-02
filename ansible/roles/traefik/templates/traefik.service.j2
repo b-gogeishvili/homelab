@@ -13,7 +13,7 @@ Environment="CF_DNS_API_TOKEN={{ traefik_cloudflare_dns_api_token }}"
 
 # configure service behavior
 Type=notify
-ExecStart=/usr/local/bin/traefik --configFile=/etc/traefik/traefik.toml
+ExecStart=/usr/local/bin/traefik --configFile=/etc/traefik/traefik.yml
 Restart=always
 WatchdogSec=1s
 

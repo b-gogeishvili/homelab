@@ -1,6 +1,6 @@
 - name: Install necessary packages
   ansible.builtin.apt:
-    pkgs:
+    pkg:
       - curl
       - vim
       - ca-certificates

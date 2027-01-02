@@ -2,7 +2,7 @@ proxmox:
   children:
     platform:
       hosts:
-        pi-hole:
+        pihole:
           ansible_host: 172.24.40.2  
         traefik:
           ansible_host: 172.24.40.3

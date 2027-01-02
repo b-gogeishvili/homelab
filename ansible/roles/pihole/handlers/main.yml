@@ -10,5 +10,5 @@
 
 - name: Restart dnscrypt-proxy socket
   ansible.builtin.systemd_service:
-    name: dnscrypt-porxy.socket
+    name: dnscrypt-proxy.socket
     state: restarted
