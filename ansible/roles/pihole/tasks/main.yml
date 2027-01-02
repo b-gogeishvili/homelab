@@ -49,9 +49,9 @@
     src: dnscrypt-proxy.toml.j2
     dest: /etc/dnscrypt-proxy/dnscrypt-proxy.toml
   notify: 
-    - Restart pihole-FTL
-    - Restart dnscrypt-proxy
     - Restart dnscrypt-proxy socket
+    - Restart dnscrypt-proxy
+    - Restart pihole-FTL
 
 - name: Enable and start pihole-FTL
   ansible.builtin.systemd_service:
