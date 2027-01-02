@@ -17,9 +17,9 @@
   ansible.builtin.file:
     path: /etc/traefik/acme
     state: directory
-    owner: root
+    owner: traefik
     group: traefik
-    mode: "0750"
+    mode: "0700"
 
 - name: Check installed Traefik version
   ansible.builtin.command: /usr/local/bin/traefik version
