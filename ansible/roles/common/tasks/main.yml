@@ -4,5 +4,34 @@
       - curl
       - vim
       - ca-certificates
+      - sudo
     state: latest
     update_cache: yes
+
+# - name: Create ansible user
+#   ansible.builtin.user:
+#     name: ansible
+#     shell: /bin/bash
+#
+# - name: Add SSH key for ansible user
+#   ansible.posix.authorized_key:
+#     user: ansible
+#     key: "{{ lookup('file', '~/.ssh/ansible.pub') }}"
+#
+# - name: Allow ansible user to use sudo
+#   ansible.builtin.copy:
+#     content: "ansible ALL=(ALL) NOPASSWD: ALL\n"
+#     dest: /etc/sudoers.d/ansible
+#     mode: "0440"
+#     validate: /usr/sbin/visudo -cf %s
+#
+# - name: Disable SSH password authentication
+#   ansible.builtin.copy:
+#     content: |
+#       PasswordAuthentication no
+#       KbdInteractiveAuthentication no
+#       PermitRootLogin prohibit-password
+#     dest: /etc/ssh/sshd_config.d/00-hardening.conf
+#     mode: "0644"
+#     validate: /usr/sbin/sshd -t -f %s
+#   notify: Reload ssh
