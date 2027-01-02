@@ -1,9 +1,8 @@
 terraform {
   backend "s3" {
-    bucket       = "lab-tofu-s3-ec1"
+    bucket       = var.bucket_name
     key          = "tofu/bootstrap/terraform.tfstate"
-    region       = "eu-central-1"
-    profile      = "lab"
+    region       = var.region
     use_lockfile = true
   }
 }

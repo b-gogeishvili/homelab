@@ -1,5 +1,5 @@
 resource "aws_s3_bucket" "homelab" {
-  bucket = "lab-tofu-s3-ec1"
+  bucket = var.bucket_name
 }
 
 resource "aws_s3_bucket_versioning" "homelab_versioning" {

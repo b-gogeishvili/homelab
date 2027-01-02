@@ -22,3 +22,4 @@ variable "lxc_datastore_id" {
   type    = string
   default = "local-lvm"
 }
+
