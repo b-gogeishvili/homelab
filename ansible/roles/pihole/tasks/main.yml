@@ -10,9 +10,14 @@
     state: directory
     mode: "0750"
 
+- name: Download Pi-hole installer
+  ansible.builtin.get_url:
+    url: https://install.pi-hole.net
+    dest: /tmp/basic-install.sh
+
 - name: Install Pi-hole
   ansible.builtin.command:
-    cmd: curl -sSL https://install.pi-hole.net | bash
+    cmd: bash /tmp/basic-install.sh --unattended
     creates: /usr/local/bin/pihole
   register: pihole_install
 

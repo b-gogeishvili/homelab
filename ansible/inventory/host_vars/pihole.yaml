@@ -1,0 +1,4 @@
+pihole_admin_password: ""
+dnscrypt_upstream_dns_servers:
+  - 'cloudflare-security'
+  - 'quad9-dnscrypt-ip4-filter-pri'

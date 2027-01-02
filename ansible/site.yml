@@ -1,9 +1,13 @@
 ---
-# - name: Configure Pi-hole
-#   hosts: pi-hole
-#   roles:
-#     - common
-#     - pihole
+- name: Common setup
+  hosts: proxmox
+  roles:
+    - common
+
+- name: Configure Pi-hole
+  hosts: pi-hole
+  roles:
+    - pihole
 
 - name: Configure Traefik
   hosts: traefik

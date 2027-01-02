@@ -1,2 +1,0 @@
-traefik_version: "3.7.11"
-traefik_cloudflare_dns_api_token: "{{ vault_cf_dns_api_token }}"
